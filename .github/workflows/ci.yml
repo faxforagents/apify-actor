@@ -53,6 +53,6 @@ jobs:
         run: |
           set +e
           out=$(docker run --rm faxforagents-send-a-fax 2>&1)
-          echo "$out" | tail -5
+          echo "$out" | tail -40
           echo "$out" | grep -q "No apiKey given"
 
