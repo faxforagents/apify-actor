@@ -21,7 +21,7 @@ fs.writeFileSync(
 );
 const child = spawn(process.execPath, ['src/main.js'], {
   cwd: root,
-  env: { ...process.env, APIFY_LOCAL_STORAGE_DIR: storage, APIFY_ACTOR_RUN_ID: 'local-1', APIFY_HEADLESS: '1' },
+  env: { ...process.env, CRAWLEE_STORAGE_DIR: storage, APIFY_ACTOR_RUN_ID: 'local-1', APIFY_HEADLESS: '1' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let out = '';
@@ -29,10 +29,13 @@ child.stdout.on('data', (d) => (out += d));
 child.stderr.on('data', (d) => (out += d));
 const code = await new Promise((r) => child.on('close', r));
 api.server.close();
+// The apify 4 layout: numbered item files next to a __metadata__.json in the dataset, and each record
+// stored under its bare key with a <key>.__metadata__.json beside it.
 const items = fs
   .readdirSync(path.join(storage, 'datasets', 'default'))
+  .filter((f) => /^\d+\.json$/.test(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(storage, 'datasets', 'default', f), 'utf8')));
-const output = JSON.parse(fs.readFileSync(path.join(storage, 'key_value_stores', 'default', 'OUTPUT.json'), 'utf8'));
+const output = JSON.parse(fs.readFileSync(path.join(storage, 'key_value_stores', 'default', 'OUTPUT'), 'utf8'));
 assert.equal(code, 0, out);
 assert.equal(items.length, 1);
 assert.equal(items[0].state, 'delivered');

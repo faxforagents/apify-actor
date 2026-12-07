@@ -28,10 +28,10 @@
 Fax for Agents is a fax API, a hosted MCP server and SDKs built so AI agents can send and receive
 faxes. It is made by JSB Holdings LLC and built by [Synapse](https://synapsereality.io/).
 
-The Actor runs on Node 20 with the Apify SDK and nothing else. It prepares the document and quotes it
-to the number. It queues the fax under an idempotency key tied to the Apify run. Then it polls until
-the carrier reports `delivered`, `partial`, `failed` or `unknown`, and writes one record to the
-dataset and to the `OUTPUT` key.
+The Actor runs on Node 24 with Apify SDK 4 and nothing else. Any Node from 22.15 up runs it too. It
+prepares the document and quotes it to the number. It queues the fax under an idempotency key tied to
+the Apify run. Then it polls until the carrier reports `delivered`, `partial`, `failed` or `unknown`,
+and writes one record to the dataset and to the `OUTPUT` key.
 
 ## Input
 

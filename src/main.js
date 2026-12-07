@@ -1,6 +1,6 @@
 // The Actor: read the input, send one fax, write the result to the dataset and to OUTPUT, fail the
 // run when the fax ends in a state listed under failOn.
-import { Actor, log } from 'apify';
+import { Actor, ActorInputError, log } from 'apify';
 
 import { ApiError, checkApi, sendFax } from './fax.js';
 
@@ -22,9 +22,19 @@ async function fetchFile(url) {
   return { bytes, filename: /\.(pdf|png|jpe?g|tiff?)$/i.test(name) ? name : `${name}.pdf` };
 }
 
+// apify 4 throws when the run has no input at all. That is the keyless check run below, not an error.
+async function readInput() {
+  try {
+    return (await Actor.getInput()) || {};
+  } catch (err) {
+    if (err instanceof ActorInputError && err.code === 'NOT_FOUND') return {};
+    throw err;
+  }
+}
+
 await Actor.init();
 try {
-  const input = (await Actor.getInput()) || {};
+  const input = await readInput();
   const runId = process.env.APIFY_ACTOR_RUN_ID || 'local';
   const failOn = String(input.failOn ?? 'failed,unknown').split(',').map((s) => s.trim()).filter(Boolean);
   if (!input.apiKey) {

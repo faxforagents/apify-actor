@@ -1,4 +1,4 @@
-# The image indexers and the Apify platform build. Node 20, no browser.
+# The image indexers and the Apify platform build. Node 24 (apify 4 needs Node 22.15 or newer), no browser.
 FROM apify/actor-node:24
 
 COPY package*.json ./
